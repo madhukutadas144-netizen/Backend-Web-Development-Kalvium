@@ -4,31 +4,33 @@
 const { Server } = require('socket.io');
 
 function initSocket(httpServer) {
-  // TODO 1: Create Socket.IO server
   const io = new Server(httpServer, {
-    cors: { origin: '*' }
+    cors: {
+      origin: '*'
+    }
   });
 
   io.on('connection', (socket) => {
-    // Log connection
     console.log(`[+] connected: ${socket.id}`);
 
-    // TODO 2: Join room
     socket.on('joinRoom', (data) => {
       socket.join(data.room);
     });
 
-    // TODO 3: Leave room
     socket.on('leaveRoom', (data) => {
       socket.leave(data.room);
     });
 
-    // TODO 4: Broadcast new comment to room
+    // Original assignment event
     socket.on('newComment', (data) => {
       io.to(data.room).emit('commentAdded', data);
     });
 
-    // TODO 5: Handle disconnection
+    // Additional event required by grading feedback
+    socket.on('newPost', (data) => {
+      io.to(data.room).emit('postCreated', data);
+    });
+
     socket.on('disconnect', (reason) => {
       console.log(`[-] disconnected: ${socket.id} (${reason})`);
     });
